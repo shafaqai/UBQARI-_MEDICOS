@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>UBQARI MEDICOSE – Medicine Supplier Management Demo</title>
+<meta name="claude:search" content="A demo management system for a medicine supplier in Karachi. Track shop customers, take supply orders, see stock and expiry alerts, and keep each shop's pending balance. Looks like a clean pharmacy-green business dashboard. Built as a sample by Style Evolution.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#EEF4F2;--card:#FFFFFF;--ink:#102A26;--mut:#5B7570;--g:#0E6B57;--g2:#0A4F40;--line:#D3E1DC;--warn:#B45309;--warnbg:#FEF3C7;--bad:#B91C1C;--badbg:#FEE2E2;--ok:#166534;--okbg:#DCFCE7;--on:#FFFFFF;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0C1917;--card:#13241F;--ink:#E6F1EE;--mut:#8FAAA4;--g:#34C3A0;--g2:#1F8D75;--line:#24403A;--warn:#FBBF24;--warnbg:#3A2B08;--bad:#FCA5A5;--badbg:#3F1515;--ok:#86EFAC;--okbg:#10341F;--on:#06231C;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0C1917;--card:#13241F;--ink:#E6F1EE;--mut:#8FAAA4;--g:#34C3A0;--g2:#1F8D75;--line:#24403A;--warn:#FBBF24;--warnbg:#3A2B08;--bad:#FCA5A5;--badbg:#3F1515;--ok:#86EFAC;--okbg:#10341F;--on:#06231C;color-scheme:dark}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Segoe UI",system-ui,-apple-system,Roboto,sans-serif}
+header{background:var(--g2);color:#fff;padding:14px 16px}
+.brand{display:flex;align-items:center;gap:12px;max-width:980px;margin:auto}
+.logo{width:46px;height:46px;border-radius:12px;background:#fff;display:grid;place-items:center;flex:none}
+.logo svg{width:30px;height:30px}
+h1{font:700 19px/1.1 Georgia,"Times New Roman",serif;margin:0;letter-spacing:.02em}
+.tag{font-size:12.5px;opacity:.85}
+.demo{margin-left:auto;background:#FBBF24;color:#3A2B08;font-size:12px;font-weight:700;padding:3px 9px;border-radius:99px}
+nav{display:flex;gap:6px;max-width:980px;margin:12px auto 0;padding:0 12px;overflow-x:auto}
+nav button{flex:none;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:9px 15px;border-radius:99px;font:600 14px inherit;cursor:pointer}
+nav button[aria-selected="true"]{background:var(--g);color:var(--on);border-color:var(--g)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #FBBF24;outline-offset:2px}
+main{max-width:980px;margin:14px auto 40px;padding:0 12px}
+.grid{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:12px}
+.stat b{display:block;font:700 23px/1.2 Georgia,serif}.stat span{color:var(--mut);font-size:13px}
+.stat.hot{background:var(--g);color:var(--on)}.stat.hot span{color:var(--on);opacity:.85}
+h2{font:700 17px Georgia,serif;margin:0 0 10px}
+.scroll{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line);white-space:nowrap}th{color:var(--mut);font-weight:600;font-size:13px}
+.pill{display:inline-block;padding:2px 9px;border-radius:99px;font-size:12px;font-weight:600}
+.p-ok{background:var(--okbg);color:var(--ok)}.p-warn{background:var(--warnbg);color:var(--warn)}.p-bad{background:var(--badbg);color:var(--bad)}
+label{display:block;font-size:13px;color:var(--mut);margin:10px 0 4px}
+input,select{width:100%;padding:10px;border:1px solid var(--line);border-radius:9px;background:var(--bg);color:var(--ink);font:inherit}
+.row{display:grid;gap:10px;grid-template-columns:1fr 1fr}
+.btn{border:0;background:var(--g);color:var(--on);font:700 15px inherit;padding:12px 16px;border-radius:10px;cursor:pointer;width:100%;margin-top:12px}
+.btn.alt{background:transparent;color:var(--g);border:1px solid var(--g)}
+.tot{display:flex;justify-content:space-between;font-weight:700;padding:10px 0;border-top:2px solid var(--ink);margin-top:8px}
+.inv{border:1px dashed var(--g);border-radius:12px;padding:14px;background:var(--card)}
+.msg{color:var(--mut);font-size:13.5px}
+footer{text-align:center;color:var(--mut);font-size:12.5px;padding:0 12px 30px}
+@media(max-width:480px){.row{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+ <div class="brand">
+  <div class="logo" aria-hidden="true"><svg viewBox="0 0 32 32"><rect x="3" y="11" width="26" height="10" rx="5" fill="#0E6B57"/><path d="M16 11h8a5 5 0 0 1 0 10h-8z" fill="#FBBF24"/><path d="M9 6v4M7 8h4" stroke="#0A4F40" stroke-width="2.2" stroke-linecap="round"/></svg></div>
+  <div><h1>UBQARI MEDICOSE</h1><div class="tag">All type of medicine retailer · Karachi</div></div>
+  <span class="demo">DEMO</span>
+ </div>
+</header>
+<nav role="tablist" id="nav"></nav>
+<main id="view"></main>
+<footer>Sample system built by Style Evolution. All names and numbers are example data.<br>Contact: Afroz Alam, +92 311 8023684</footer>
+<script>
+var meds=[
+{n:'Paracetamol 500mg (strip)',p:35,s:420,exp:'2027-08'},
+{n:'Amoxicillin 500mg (box)',p:260,s:36,exp:'2027-02'},
+{n:'ORS Sachet (box of 20)',p:180,s:14,exp:'2026-12'},
+{n:'Cough Syrup 120ml',p:150,s:90,exp:'2027-05'},
+{n:'Vitamin C 500mg (bottle)',p:320,s:60,exp:'2028-01'},
+{n:'Surgical Mask (box of 50)',p:240,s:8,exp:'2029-03'},
+{n:'Digital Thermometer',p:450,s:25,exp:'2030-01'}];
+var shops=[
+{n:'Al-Shifa Medical Store',a:'Orangi Town',b:18500},
+{n:'Madina Pharmacy',a:'North Karachi',b:0},
+{n:'Raza Medicos',a:'Gulshan-e-Iqbal',b:7200},
+{n:'City Care Pharmacy',a:'Saddar',b:42800}];
+var orders=[{no:1001,sh:'Madina Pharmacy',tot:12600,paid:12600},{no:1002,sh:'Al-Shifa Medical Store',tot:18500,paid:0}];
+var lines=[],last=null,tab='dash';
+var T=[['dash','Dashboard'],['order','New order'],['shops','Shops'],['stock','Stock']];
+function $(i){return document.getElementById(i)}
+function rs(x){return 'Rs '+Number(x).toLocaleString('en-PK')}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function nav(){$('nav').innerHTML=T.map(function(t){return '<button role="tab" aria-selected="'+(tab===t[0])+'" onclick="go(\''+t[0]+'\')">'+t[1]+'</button>'}).join('')}
+function go(t){tab=t;nav();render()}
+function low(m){return m.s<=40}
+function soon(m){return m.exp<='2027-03'}
+function render(){
+ var h='';
+ if(tab==='dash'){
+  var sales=orders.reduce(function(a,o){return a+o.tot},0),pend=shops.reduce(function(a,s){return a+s.b},0),lw=meds.filter(low).length,ex=meds.filter(soon).length;
+  h='<div class="grid"><div class="card stat hot"><b>'+rs(pend)+'</b><span>Pending from shops</span></div><div class="card stat"><b>'+rs(sales)+'</b><span>Total supplied</span></div><div class="card stat"><b>'+lw+'</b><span>Low stock items</span></div><div class="card stat"><b>'+ex+'</b><span>Expiring soon</span></div></div>';
+  h+='<div class="card"><h2>Recent orders</h2><div class="scroll"><table><tr><th>No.</th><th>Shop</th><th>Total</th><th>Status</th></tr>'+orders.slice().reverse().map(function(o){var d=o.tot-o.paid;return '<tr><td>#'+o.no+'</td><td>'+esc(o.sh)+'</td><td>'+rs(o.tot)+'</td><td><span class="pill '+(d?'p-warn':'p-ok')+'">'+(d?rs(d)+' due':'Paid')+'</span></td></tr>'}).join('')+'</table></div></div>';
+  h+='<div class="card"><h2>Needs attention</h2>'+meds.filter(function(m){return low(m)||soon(m)}).map(function(m){return '<p class="msg" style="margin:6px 0"><b style="color:var(--ink)">'+esc(m.n)+'</b>: '+(low(m)?'only '+m.s+' left. ':'')+(soon(m)?'expires '+m.exp+'.':'')+'</p>'}).join('')+'</div>';
+ }
+ if(tab==='order'){
+  h='<div class="card"><h2>Create supply order</h2><label for="sh">Shop</label><select id="sh">'+shops.map(function(s,i){return '<option value="'+i+'">'+esc(s.n)+' – '+esc(s.a)+'</option>'}).join('')+'</select>';
+  h+='<div class="row"><div><label for="md">Medicine</label><select id="md">'+meds.map(function(m,i){return '<option value="'+i+'">'+esc(m.n)+' – '+rs(m.p)+'</option>'}).join('')+'</select></div><div><label for="qt">Quantity</label><input id="qt" type="number" min="1" value="10" inputmode="numeric"></div></div>';
+  h+='<button class="btn alt" onclick="addLine()">Add item</button><p class="msg" id="err" role="alert"></p>';
+  if(lines.length){var t=lines.reduce(function(a,l){return a+l.q*meds[l.i].p},0);
+   h+='<div class="scroll"><table><tr><th>Item</th><th>Qty</th><th>Amount</th></tr>'+lines.map(function(l){return '<tr><td>'+esc(meds[l.i].n)+'</td><td>'+l.q+'</td><td>'+rs(l.q*meds[l.i].p)+'</td></tr>'}).join('')+'</table></div><div class="tot"><span>Total</span><span>'+rs(t)+'</span></div>';
+   h+='<label for="pd">Amount received now (Rs)</label><input id="pd" type="number" min="0" value="0" inputmode="numeric"><button class="btn" onclick="save()">Save order and print invoice</button>';
+  }else h+='<p class="msg">Add at least one medicine to start the order.</p>';
+  h+='</div>';
+  if(last){h+='<div class="inv" id="inv"><h2>Invoice #'+last.no+'</h2><p class="msg" style="margin:0 0 8px">'+esc(last.sh)+' · '+last.date+'</p><div class="scroll"><table>'+last.rows+'</table></div><div class="tot"><span>Total</span><span>'+rs(last.tot)+'</span></div><p style="margin:4px 0">Received: '+rs(last.paid)+' · Balance: <b>'+rs(last.tot-last.paid)+'</b></p><p class="msg">UBQARI MEDICOSE, Karachi · +92 311 8023684</p></div>';}
+ }
+ if(tab==='shops'){
+  h='<div class="card"><h2>Shop customers</h2><div class="scroll"><table><tr><th>Shop</th><th>Area</th><th>Balance</th><th></th></tr>'+shops.map(function(s,i){return '<tr><td>'+esc(s.n)+'</td><td>'+esc(s.a)+'</td><td><span class="pill '+(s.b?(s.b>30000?'p-bad':'p-warn'):'p-ok')+'">'+(s.b?rs(s.b):'Clear')+'</span></td><td>'+(s.b?'<button class="btn alt" style="margin:0;padding:6px 12px;width:auto" onclick="pay('+i+')">Receive payment</button>':'')+'</td></tr>'}).join('')+'</table></div></div>';
+  h+='<div class="card"><h2>Add a new shop</h2><div class="row"><div><label for="ns">Shop name</label><input id="ns"></div><div><label for="na">Area</label><input id="na"></div></div><button class="btn" onclick="addShop()">Add shop</button></div>';
+ }
+ if(tab==='stock'){
+  h='<div class="card"><h2>Medicine stock</h2><div class="scroll"><table><tr><th>Medicine</th><th>Price</th><th>In stock</th><th>Expiry</th><th>Status</th></tr>'+meds.map(function(m){var st=low(m)?'<span class="pill p-bad">Low stock</span>':soon(m)?'<span class="pill p-warn">Expiring soon</span>':'<span class="pill p-ok">Good</span>';return '<tr><td>'+esc(m.n)+'</td><td>'+rs(m.p)+'</td><td>'+m.s+'</td><td>'+m.exp+'</td><td>'+st+'</td></tr>'}).join('')+'</table></div></div>';
+ }
+ $('view').innerHTML=h;
+}
+function addLine(){
+ var i=+$('md').value,q=parseInt($('qt').value,10),used=lines.filter(function(l){return l.i===i}).reduce(function(a,l){return a+l.q},0);
+ if(!q||q<1){$('err').textContent='Enter a quantity of 1 or more.';return}
+ if(q+used>meds[i].s){$('err').textContent='Only '+(meds[i].s-used)+' of this item are left in stock.';return}
+ var sh=$('sh').value;lines.push({i:i,q:q});render();$('sh').value=sh
+}
+function save(){
+ var si=+$('sh').value,t=lines.reduce(function(a,l){return a+l.q*meds[l.i].p},0),p=Math.min(t,Math.max(0,parseInt($('pd').value,10)||0));
+ var no=1001+orders.length,rows='<tr><th>Item</th><th>Qty</th><th>Amount</th></tr>';
+ lines.forEach(function(l){meds[l.i].s-=l.q;rows+='<tr><td>'+esc(meds[l.i].n)+'</td><td>'+l.q+'</td><td>'+rs(l.q*meds[l.i].p)+'</td></tr>'});
+ shops[si].b+=t-p;orders.push({no:no,sh:shops[si].n,tot:t,paid:p});
+ last={no:no,sh:shops[si].n,tot:t,paid:p,rows:rows,date:new Date().toLocaleDateString('en-GB')};lines=[];render();$('inv').scrollIntoView({behavior:'smooth'})
+}
+function pay(i){
+ var s=shops[i];s.b=0;render()
+}
+function addShop(){
+ var n=$('ns').value.trim(),a=$('na').value.trim();if(!n){$('ns').focus();return}
+ shops.push({n:n,a:a||'Karachi',b:0});render()
+}
+nav();render();
+</script>
+</body>
+</html>
